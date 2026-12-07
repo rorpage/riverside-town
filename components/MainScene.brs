@@ -103,7 +103,8 @@ sub init()
     }
 
     ' Season to always show, for previewing: "spring", "summer", "fall", or "winter".
-    ' Leave it as "" to choose the season from today's date.
+    ' "latefall" shows the end of fall: fall with bare trees and no leaves on
+    ' the sidewalk. Leave it as "" to choose the season from today's date.
     m.seasonOverride = ""
     ' Set to "on" or "off" to always show or never show the Christmas
     ' decorations, for previewing. Leave it as "" to show them in December.
@@ -111,7 +112,7 @@ sub init()
     ' Layers that have a different image for some seasons. This must match
     ' SEASONAL in tools/generate_images.py. Every town section has an image
     ' for each season.
-    allSeasons = ["spring", "summer", "fall", "winter"]
+    allSeasons = ["spring", "summer", "fall", "latefall", "winter"]
     m.seasonalLayers = { far: ["winter"], far_b: ["winter"], near: ["winter"], near_b: ["winter"], hills: allSeasons, hills_b: allSeasons, hills_c: allSeasons }
     m.townNames = []
     for i = 0 to m.sections - 1

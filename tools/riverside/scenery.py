@@ -336,7 +336,8 @@ def street(p, season, seed=11):
          f'<rect x="0" y="942" width="1920" height="138" fill="{p["road"]}"/>'
          f'<path d="M0,1011 L1920,1011" stroke="{p["roadLine"]}" stroke-width="6" stroke-dasharray="60 36" fill="none"/>')
     if season == "fall":
-        # Fallen leaves on the sidewalk
+        # Fallen leaves on the sidewalk. There are none at the end of fall
+        # (latefall), when the trees are bare.
         rnd = random.Random(seed)
         for _ in range(60):
             x, y = rnd.randint(20, 1900), rnd.randint(904, 932)

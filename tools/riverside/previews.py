@@ -210,14 +210,14 @@ def write_all(town, layers, images, build, docs=None):
             os.remove(os.path.join(build, f))
     n = len(town["sections"])
     # Composites for checking the art: each section, in every season, by day and night
-    for season in ("spring", "summer", "fall", "winter"):
+    for season in ("spring", "summer", "fall", "latefall", "winter"):
         for pal in ("day", "night"):
             for i in range(n):
                 im = composite(town, layers, pal, i, season, images, ("van" if pal == "day" else "sedan") if season == "summer" else None)
                 im.save(os.path.join(build, f"composite_{season}_{pal}_{LETTERS[i]}.png"))
-    # The December decorations, in fall and winter, by day and at dusk
+    # The December decorations, at the end of fall and in winter, by day and at dusk
     if town["extras"]["christmas"]:
-        for season in ("fall", "winter"):
+        for season in ("latefall", "winter"):
             for pal in ("day", "dusk"):
                 for i in range(n):
                     im = composite(town, layers, pal, i, season, images, None, christmas=True)
@@ -243,8 +243,8 @@ def write_all(town, layers, images, build, docs=None):
                   dict(pal="night", season="winter", hour=(22, 42), temp=26, cond="Clear", section=last, pets=pets, near_car="buggy")))
     if town["extras"]["christmas"]:
         # December: the first section at dusk early in the month, which is still
-        # fall, and the last section on a snowy night
-        shots.append(("preview_christmas_dusk.png", 640, dict(pal="dusk", season="fall", hour=(17, 24), temp=38, cond="Clear",
+        # fall (the bare trees of latefall), and the last section on a snowy night
+        shots.append(("preview_christmas_dusk.png", 640, dict(pal="dusk", season="latefall", hour=(17, 24), temp=38, cond="Clear",
                                                              section=0, christmas=True)))
         shots.append(("preview_christmas_night.png", 640, dict(pal="night", season="winter", hour=(21, 15), temp=24, cond="Clear",
                                                               section=last, pets=pets, near_car="buggy", christmas=True)))

@@ -844,9 +844,11 @@ def gazebo_draw(s, x, p, season):
             + snow_ridge(season, p, (x - 6, 747), (x + 66, 696), (x + 196, 696), (x + 268, 747))
             + snow_ridge(season, p, (x + 98, 671), (x + 112, 656), (x + 150, 656), (x + 164, 671)))
     # Decorations for each season. In December, the Christmas decorations
-    # take the place of the others.
+    # take the place of the others. At the end of fall (latefall) it has none.
     if is_christmas(p):
         out += gazebo_christmas(x, p, posts)
+    elif season == "latefall":
+        pass
     elif season == "fall":
         for a, b in zip(posts, posts[1:]):
             if a == 97:

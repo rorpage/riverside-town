@@ -108,9 +108,9 @@ def christmas_seasons(town):
         return []
     if not town["extras"]["seasons"]:
         return ["summer", "winter"]
-    # December 1 to 20 is fall and December 21 to 31 is winter. In the southern
-    # hemisphere they are spring and summer.
-    return ["fall", "winter"] if town["hemisphere"] == "north" else ["spring", "summer", "winter"]
+    # December 1 to 20 is the end of fall (latefall) and December 21 to 31 is
+    # winter. In the southern hemisphere they are spring and summer.
+    return ["latefall", "winter"] if town["hemisphere"] == "north" else ["spring", "summer", "winter"]
 
 def write_lamps(town, out):
     """The street lamp images, one for each time of day, and one with snow on
