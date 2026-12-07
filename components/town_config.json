@@ -106,7 +106,7 @@
   "fallingLeaves": true,
   "seasons": true,
   "christmasSeasons": [
-    "fall",
+    "latefall",
     "winter"
   ],
   "christmasBlink": [

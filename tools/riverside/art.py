@@ -38,11 +38,17 @@ P = {
 # and night colors are worked out by darkening each day color the same way the
 # summer palette darkens it (see season_palette). "summer" uses the palette as
 # it is. Keys that are not in P (leaf, leaf2, trunk) are darkened like "tree".
-SEASONS = ["spring", "summer", "fall", "winter"]
+# "latefall" is the end of fall, December 1 to 20 in the northern hemisphere
+# and June 1 to 20 in the southern hemisphere. It has the fall colors, but the
+# trees are bare and there are no leaves on the sidewalk. It is not a season of
+# its own on the Roku: groundSeason() in components/scene/scenery.brs uses its
+# images for the ground in those days of fall.
+SEASONS = ["spring", "summer", "fall", "latefall", "winter"]
 SEASON_COLORS = {
  "spring": dict(hillFar="#8DB58F", hill="#6FA374", leaf="#7DBB6E", leaf2="#F2B8C6", trunk="#6B5442"),
  "summer": dict(leaf="#3F6B52", leaf2="#3F6B52", trunk="#3F6B52"),
  "fall": dict(hillFar="#A39A5E", hill="#8E8A4E", leaf="#D9822B", leaf2="#B5523F", trunk="#6B5442"),
+ "latefall": dict(hillFar="#A39A5E", hill="#8E8A4E", leaf="#D9822B", leaf2="#B5523F", trunk="#6B5442"),
  "winter": dict(hillFar="#CFDBE6", hill="#DDE6EE", river="#8FB3CC", leaf="#3F6B52", leaf2="#3F6B52", trunk="#6B5442"),
 }
 SEASON_BASE_KEY = {"leaf": "tree", "leaf2": "tree", "trunk": "tree"}
@@ -316,13 +322,15 @@ def round_tree(x, ground, h, r, p, season):
     """A tree with a round top. x is the trunk center, ground is the bottom of
     the trunk, h is the trunk height, and r is the radius of the top."""
     cy = ground - h - r * 0.4
-    if season == "winter":
-        # Bare branches
+    if season in ("latefall", "winter"):
+        # Bare branches, with snow on one branch in winter
         s = f'<g stroke="{p["trunk"]}" stroke-linecap="round" fill="none">'
         s += f'<line x1="{x}" y1="{ground}" x2="{x}" y2="{cy - r * 0.5:.0f}" stroke-width="{max(6, r // 4)}"/>'
         for dx, dy, w in ((-0.8, -0.5, 4), (0.8, -0.6, 4), (-0.5, -1.0, 3), (0.5, -1.1, 3), (0, -1.2, 3)):
             s += f'<line x1="{x}" y1="{cy + r * 0.3:.0f}" x2="{x + dx * r:.0f}" y2="{cy + dy * r * 0.8:.0f}" stroke-width="{w}"/>'
         s += '</g>'
+        if season == "latefall":
+            return s
         return s + f'<path d="M{x - r * 0.7:.0f},{cy - r * 0.35:.0f} L{x - r * 0.4:.0f},{cy - r * 0.45:.0f}" stroke="{p["snow"]}" stroke-width="3" stroke-linecap="round"/>'
     w = max(10, r // 3)
     s = (f'<rect x="{x - w // 2}" y="{ground - h}" width="{w}" height="{h}" fill="{p["trunk"]}"/>'

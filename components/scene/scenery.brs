@@ -93,6 +93,7 @@ end function
 ' With seasons turned off in the settings, it is always summer. In the
 ' southern hemisphere the seasons are the other way around.
 function currentSeason() as string
+    if m.seasonOverride = "latefall" then return "fall"
     if m.seasonOverride <> "" then return m.seasonOverride
     if not m.config.seasons then return "summer"
     dt = CreateObject("roDateTime")
@@ -109,6 +110,29 @@ function currentSeason() as string
     if m.config.hemisphere = "south"
         other = { winter: "summer", summer: "winter", spring: "fall", fall: "spring" }
         season = other[season]
+    end if
+    return season
+end function
+
+' Returns the season of the images for the ground (the town and the hills).
+' It is the season, with two changes. While snow is falling, the ground shows
+' snow in any season. At the end of fall, from the first of December (June
+' in the southern hemisphere) until winter starts, it is "latefall": the fall
+' colors, but with bare trees and no leaves on the sidewalk.
+function groundSeason(season as string) as string
+    if m.precipKind = "snow" then return "winter"
+    if season <> "fall" then return season
+    if m.seasonOverride <> ""
+        if m.seasonOverride = "latefall" then return "latefall"
+        return season
+    end if
+    dt = CreateObject("roDateTime")
+    dt.ToLocalTime()
+    month = dt.GetMonth()
+    if m.config.hemisphere = "south"
+        if month = 6 then return "latefall"
+    else if month = 12
+        return "latefall"
     end if
     return season
 end function
@@ -131,9 +155,7 @@ end function
 sub applyScene()
     period = currentPeriod()
     season = currentSeason()
-    ' While snow is falling, the ground shows snow in any season.
-    ground = season
-    if m.precipKind = "snow" then ground = "winter"
+    ground = groundSeason(season)
     leaves = leafMonths()
     christmas = christmasTime()
     key = period + "," + season + "," + ground + "," + m.precipKind + "," + m.cloudLevel + "," + leaves.ToStr() + "," + christmas.ToStr()
