@@ -100,6 +100,36 @@ def banner_rope(pal, left):
         s = f'<g transform="translate(84,0) scale(-1,1)">{s}</g>'
     return s
 
+SHIP_SIZE = (110, 57)   # The spaceship image, at the size it is shown
+
+def spaceship(pal, left):
+    """The silver ship from the movie Flight of the Navigator, in a 290x150
+    box: a smooth shell with a chrome top, a dark bronze underside, thin ribs
+    that meet at the pointed front, and no windows or lights. It is drawn
+    pointing left, and mirrored for a flight to the right. At dusk and night
+    the chrome is darker, but still brighter than the sky."""
+    light, mid, dark, under, under2, rib, glow = {
+        "day": ("#F7FAFC", "#9DAEBF", "#6C7D90", "#6B5A55", "#33292B", "#A8988F", "#C99A5B"),
+        "dusk": ("#FBE9DC", "#B5A9B2", "#746F86", "#5E4B4A", "#2B2228", "#9A8580", "#D08F4F"),
+        "night": ("#D5E0EA", "#8193A6", "#4C5D70", "#40383D", "#191A20", "#76706F", "#8F6E45"),
+    }[pal]
+    s = (f'<defs><linearGradient id="top" x1="0" y1="0" x2="0.12" y2="1"><stop offset="0" stop-color="{mid}"/>'
+         f'<stop offset="0.3" stop-color="{light}"/><stop offset="0.55" stop-color="{dark}"/><stop offset="0.8" stop-color="{mid}"/>'
+         f'<stop offset="1" stop-color="{light}"/></linearGradient>'
+         f'<linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{under2}"/>'
+         f'<stop offset="0.7" stop-color="{under}"/><stop offset="1" stop-color="{under2}"/></linearGradient></defs>'
+         # The underside, then a warm reflection and the ribs on it
+         '<path d="M2,108 C40,72 100,54 160,54 C215,54 262,66 288,88 C292,98 284,104 270,110 C244,136 210,149 165,149 C100,149 45,128 2,108 Z" fill="url(#under)"/>'
+         f'<ellipse cx="196" cy="92" rx="34" ry="7" fill="{glow}" fill-opacity="0.55"/>'
+         f'<g fill="none" stroke="{rib}" stroke-width="3.5" stroke-linecap="round">'
+         '<path d="M22,108 C80,92 160,84 262,100"/><path d="M22,110 C80,112 160,116 240,122"/><path d="M26,113 C70,128 130,138 190,140"/></g>'
+         # The chrome top, with its bright lower edge
+         '<path d="M2,108 C14,64 70,2 150,1 C216,2 268,44 288,88 C262,66 215,54 160,54 C100,54 40,72 2,108 Z" fill="url(#top)"/>'
+         f'<g fill="none" stroke="{dark}" stroke-width="3" stroke-linecap="round" stroke-opacity="0.7">'
+         '<path d="M22,84 C60,36 110,16 170,14"/><path d="M34,82 C80,46 140,32 214,34"/></g>'
+         f'<path d="M4,107 C42,73 100,55 160,55 C215,55 262,67 287,89" fill="none" stroke="{light}" stroke-width="4" stroke-linecap="round"/>')
+    return s if left else f'<g transform="translate(290,0) scale(-1,1)">{s}</g>'
+
 def write(out):
     def save(content, vb, w, h, name):
         render(content, vb, w, h, os.path.join(out, name))
@@ -197,6 +227,10 @@ def write(out):
     strobe_night = ('<circle cx="16" cy="16" r="15" fill="#FFFFFF" fill-opacity="0.18"/><circle cx="16" cy="16" r="9" fill="#FFFFFF" fill-opacity="0.4"/>'
                     '<circle cx="16" cy="16" r="4.5" fill="#FFFFFF"/>')
     save(strobe_night, "0 0 32 32", 32, 32, "plane_strobe_night.png")
+
+    for pal in P:
+        for left, suffix in ((False, ""), (True, "_left")):
+            save(spaceship(pal, left), "0 0 290 150", *SHIP_SIZE, f"spaceship{suffix}_{pal}.png")
 
     # The banner plane: the same Cessna and strobe, BANNER_PLANE_SCALE times the
     # size the small plane is shown, saved at the size it is shown. It tows a

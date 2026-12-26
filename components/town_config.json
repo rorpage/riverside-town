@@ -204,6 +204,7 @@
     ]
   ],
   "airplane": true,
+  "spaceship": false,
   "fireflies": true,
   "fallingLeaves": true,
   "seasons": true,

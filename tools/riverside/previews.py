@@ -147,9 +147,10 @@ def window_spots(town, section):
     return [house[n] for n in range(max(map(len, houses), default=0)) for house in houses if n < len(house)]
 
 def preview(town, layers, images, pal, season, hour, temp, cond, section, fx=None, plane=None, pets=(), near_car="sports",
-            clouds="few", christmas=False):
+            clouds="few", christmas=False, ship=None):
     """One screen of the town, showing town section number section. plane is
-    the (x, y) of an airplane, or None. pets is a list of (animal, x), where
+    the (x, y) of an airplane, or None, and ship is the (x, y) of the
+    spaceship. pets is a list of (animal, x), where
     animal is an entry of town["pets"]. clouds is a cloud level from
     scenery.CLOUD_LEVELS; with "overcast", the sky is gray, the stars are
     hidden, and there is no sun or moon, like applyScene() in
@@ -194,6 +195,8 @@ def preview(town, layers, images, pal, season, hour, temp, cond, section, fx=Non
         for (animal, _), (wx, wy) in zip(pets, window_spots(town, section)):
             im.alpha_composite(Image.open(os.path.join(images, f"{animal['image']}_window.png")).convert("RGBA"), (wx, wy))
         pets = ()
+    if ship and town["extras"]["spaceship"]:
+        im.alpha_composite(Image.open(os.path.join(images, f"spaceship_{pal}.png")).convert("RGBA"), ship)
     for animal, px in pets:
         # Animal images are saved at the size they are shown. Some animals have
         # a darker image for night, like in components/scene/sidewalk.brs.
@@ -249,10 +252,11 @@ def write_all(town, layers, images, build, docs=None):
         shots.append((f"preview_{season}.png", 640, dict(pal="day", season=season, hour=(10, 4), temp=temp, cond=cond, fx=fx,
                                                          section=min(1, last), clouds=clouds)))
     for pal, hour in (("day", (10, 4)), ("dusk", (19, 12)), ("night", (22, 42))):
-        shots.append((f"preview_{pal}.png", 640, dict(pal=pal, season="summer", hour=hour, temp=78, cond="Clear", section=0)))
+        shots.append((f"preview_{pal}.png", 640, dict(pal=pal, season="summer", hour=hour, temp=78, cond="Clear", section=0,
+                                                      ship=(900, 250))))
     for i in range(n):
         shots.append((f"preview_section_{LETTERS[i]}.png", 1280,
-                      dict(pal="day", season="summer", hour=(10, 4), temp=84, cond="Clear", section=i,
+                      dict(pal="day", season="summer", hour=(10, 4), temp=84, cond="Clear", section=i, ship=(900, 250) if i == 0 else None,
                            pets=pets if i == last else (), near_car="buggy" if i == last else "sports")))
     shots.append((f"preview_section_{LETTERS[last]}_winter_night.png", 640,
                   dict(pal="night", season="winter", hour=(22, 42), temp=26, cond="Clear", section=last, pets=pets, near_car="buggy")))

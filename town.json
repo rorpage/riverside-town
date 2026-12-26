@@ -61,6 +61,7 @@
   ],
   "extras": {
     "airplane": true,
+    "spaceship": false,
     "kayaks": true,
     "fireflies": true,
     "falling_leaves": true,

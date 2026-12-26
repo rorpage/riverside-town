@@ -52,6 +52,7 @@ These images are drawn by `tools/generate_images.py` from the same artwork the s
 - Cats, dogs, and guinea pigs on the sidewalk, chosen in `town.json`. Cats come in five colors and two sizes, and there are eight kinds of dogs. They are placed at random spots each time the screensaver starts. In rain, snow, thunderstorms, and fog, and all winter, the animals are inside the houses: each one sits in a window, picked at random when the screensaver starts. Every house gets one animal before any house gets a second one. If there are more animals than house windows, the rest are not shown until the animals go back outside. The bikes are put away while it rains or snows and in winter.
 - Two lanes. The near lane draws the cars at full size, and the far lane draws them slightly smaller. Cars drive on the right by default, so the near lane drives left to right and the far lane right to left. `drive_on` in `town.json` can make them drive on the left instead. Only one car uses a lane at a time, and after a car leaves the screen, its lane stays empty for a random 1 to 10 seconds.
 - A small Cessna airplane flies across the sky about every 1 to 3 minutes, in either direction. It flies at the distance of the far mountains, so it is small and its speed matches that distance: it takes about 17 seconds to cross the screen. At dusk and night its wingtip light is on, green when it flies right and red when it flies left, as on a real plane (green is on the right wingtip and red on the left). A white tail light blinks. At night both lights are brighter, with a wider glow. It does not fly in rain, snow, fog, or thunderstorms.
+- As an option, a silver spaceship, in the style of the ship from the movie Flight of the Navigator, flies across the sky about every 2 to 5 minutes, in either direction. It is much faster than the airplane: it crosses the screen in about 4 seconds. It does not fly in rain, snow, fog, or thunderstorms. `extras.spaceship` in `town.json` turns it on.
 - Weather from [Open-Meteo](https://open-meteo.com/), refreshed every 15 minutes, in Fahrenheit or Celsius. No API key is needed.
 - A 12 hour or 24 hour clock.
 - Day, dusk, and night versions of the scene, chosen from today's real sunrise and sunset times.
@@ -169,6 +170,7 @@ Only `location` is required. The [town.json](town.json) in this repository is a 
 | `birthdays` | Birthdays to show every year, for example `{ "name": "Sam", "date": "11-20" }`, which shows "Happy birthday, Sam!" on November 20. `date` is the month and day. `text` replaces the "Happy birthday" text. `where` is `"banner"`, `"marquee"`, or `"both"` (the default). A birthday on `"02-29"` shows on February 28 in years without February 29. Names can have up to 30 characters, and `text` up to 60. Up to 100. See [Birthdays and messages](#birthdays-and-messages). | none |
 | `messages` | Texts to show between two dates, for example `{ "text": "Welcome home!", "from": "2026-12-20", "until": "2026-12-26" }`. Both dates are included. Without `from`, the text shows until `until`; without `until`, it shows every day from `from`. `where` works as in `birthdays`. Up to 60 characters each, and up to 50 messages. | none |
 | `extras.airplane` | The airplane | `true` |
+| `extras.spaceship` | A silver spaceship that crosses the sky in about 4 seconds, about every 2 to 5 minutes | `false` |
 | `extras.kayaks` | The kayaks beside the river, in spring and summer | `true` |
 | `extras.fireflies` | Fireflies on summer nights | `true` |
 | `extras.falling_leaves` | Falling leaves in October and November (April and May in the southern hemisphere) | `true` |
@@ -286,7 +288,7 @@ Editors such as VS Code check the file while you type if it starts with:
 |---|---|
 | `version` | The version of this file format. Use `1`. The screensaver does not use a file with a higher version. |
 | `refresh_minutes` | Minutes between downloads, from 1 to 1440. The default is 10. |
-| `extras.airplane`, `extras.fireflies`, `extras.falling_leaves`, `extras.seasons` | The same as in `town.json`: `true` or `false`. A plane that is already in the air finishes its flight. |
+| `extras.airplane`, `extras.spaceship`, `extras.fireflies`, `extras.falling_leaves`, `extras.seasons` | The same as in `town.json`: `true` or `false`. A plane or spaceship that is already in the air finishes its flight. |
 | `units.temperature`, `units.clock` | The same as in `town.json`. A new temperature unit downloads the weather again. |
 | `location` | `lat` and `lon`, as numbers or as text. Both are needed. A ZIP code does not work here, because the coordinates for a ZIP code are looked up when the town is built. |
 | `cars` | Which of the six regular cars drive by. At least 2. A car that is turned off finishes its trip. |
@@ -340,7 +342,7 @@ source/main.brs                  Entry point (RunScreenSaver)
 components/MainScene.xml         Scene layout: layers, lanes, panel, animations
 components/MainScene.brs         init(), the settings, and small helpers for the scene
 components/scene/                The rest of the scene logic, one file for each part: scenery and time of day,
-                                 Christmas, weather, airplane, clock panel, cars, sidewalk (animals and lamps),
+                                 Christmas, weather, airplane, spaceship, clock panel, cars, sidewalk (animals and lamps),
                                  the network settings file, today's birthdays and messages, the banner plane,
                                  and the theater marquees
 components/WeatherTask.xml       Task node definition for the weather request
@@ -394,6 +396,8 @@ The settings that are not in `town.json` are at the top of `init()` in `componen
 | `allCars` | Each car's image size, wheel positions, wheel radius, and `ground` speed in pixels per second. `m.carDefs` holds the ones `town.json` turns on. |
 | `m.planeSpeed` | The airplane's own speed at the distance of the far mountains, in pixels per second. The comment above it in `MainScene.brs` shows how it was worked out. |
 | `m.planeWaitMin`, `m.planeWaitMore` | Seconds between airplane flights: at least `m.planeWaitMin`, plus a random amount up to `m.planeWaitMore`. |
+| `m.spaceshipSpeed` | The spaceship's speed, in pixels per second. |
+| `m.spaceshipFirstMin`, `m.spaceshipFirstMore`, `m.spaceshipWaitMin`, `m.spaceshipWaitMore` | Seconds before the spaceship's first flight, and seconds between its flights: at least the `Min` value, plus a random amount up to the `More` value. |
 | `m.bannerSpeed` | The banner plane's own speed at the distance of the near mountains, in pixels per second. The comment above it in `MainScene.brs` shows how it was worked out. |
 | `m.bannerFirstMin`, `m.bannerFirstMore`, `m.bannerWaitMin`, `m.bannerWaitMore` | Seconds before the first banner flight (15 to 45 by default) and between flights (120 to 240 by default): at least the `Min` value, plus a random amount up to the `More` value. |
 | `m.marqueeHold` | Seconds each text stays on a theater marquee before the next one. The default is 12. |
@@ -440,7 +444,7 @@ Where each part of the drawing is:
 | `tools/riverside/buildings.py` | Every building type |
 | `tools/riverside/layout.py` | Places the buildings in town sections |
 | `tools/riverside/config.py` | Reads and checks `town.json`, and fills in defaults |
-| `tools/riverside/sprites.py` | The cars, animals, airplane, sun, moon, stars, and weather effects |
+| `tools/riverside/sprites.py` | The cars, animals, airplane, spaceship, sun, moon, stars, and weather effects |
 | `tools/riverside/movie_cars.py` | The special cars from movies and their wheels |
 | `tools/riverside/previews.py` | The preview images |
 

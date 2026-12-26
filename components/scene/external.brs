@@ -104,6 +104,7 @@ sub applyExternal(data as object)
     if old.clock24 <> cfg.clock24 then updateClock()
     if not sameList(old.cars, cfg.cars) or not sameList(old.specialCars, cfg.specialCars) then applyCars()
     if old.airplane <> cfg.airplane then applyAirplane()
+    if old.spaceship <> cfg.spaceship then applySpaceship()
     if old.fireflies <> cfg.fireflies or old.fallingLeaves <> cfg.fallingLeaves or old.seasons <> cfg.seasons then applyScene()
     ' The banner and the marquee read the texts with currentMessages() when
     ' they need them, so new birthdays and messages need no update here.
@@ -125,7 +126,7 @@ function externalSettings(data as object) as object
 
     extras = data["extras"]
     if type(extras) = "roAssociativeArray"
-        for each pair in [["airplane", "airplane"], ["fireflies", "fireflies"], ["falling_leaves", "fallingLeaves"], ["seasons", "seasons"]]
+        for each pair in [["airplane", "airplane"], ["spaceship", "spaceship"], ["fireflies", "fireflies"], ["falling_leaves", "fallingLeaves"], ["seasons", "seasons"]]
             v = extras[pair[0]]
             if isBool(v)
                 out[pair[1]] = v

@@ -7,6 +7,7 @@
 '   christmas.brs  the Christmas images and the blinking lights in December
 '   weather.brs    the weather request, the panel text, clouds, fog, rain, snow, and lightning
 '   airplane.brs   the airplane
+'   spaceship.brs  the silver spaceship
 '   panel.brs      the clock and weather panel
 '   cars.brs       the cars on the street and the car parked at the gas station
 '   sidewalk.brs   the animals, the bikes, and the street lamps
@@ -136,6 +137,17 @@ sub init()
     m.planeWaitMin = 45
     m.planeWaitMore = 120
 
+    ' The silver spaceship. Its speed is in pixels per second at the distance of
+    ' the far mountains: it crosses the screen in about 4 seconds, and the
+    ' airplane takes about 17. Seconds before the first flight: at least
+    ' spaceshipFirstMin, plus up to spaceshipFirstMore. Seconds between
+    ' flights: at least spaceshipWaitMin, plus up to spaceshipWaitMore.
+    m.spaceshipSpeed = 500
+    m.spaceshipFirstMin = 30
+    m.spaceshipFirstMore = 60
+    m.spaceshipWaitMin = 120
+    m.spaceshipWaitMore = 180
+
     ' The banner plane: a Cessna 3 times the size of the small airplane, that
     ' tows a banner with today's birthdays and messages. It flies at the
     ' distance of the near mountains, so the camera adds or takes away
@@ -203,6 +215,10 @@ sub init()
     m.planeMove = m.top.findNode("planeMove")
     m.strobeAnim = m.top.findNode("strobeAnim")
     m.planeLeft = false
+    m.spaceship = m.top.findNode("spaceship")
+    m.spaceshipAnim = m.top.findNode("spaceshipAnim")
+    m.spaceshipMove = m.top.findNode("spaceshipMove")
+    m.spaceshipLeft = false
 
     m.top.backgroundColor = "0x16242FFF"
 
@@ -231,6 +247,12 @@ sub init()
     m.planeTimer.observeField("fire", "onPlaneTimer")
     m.planeTimer.duration = 10 + Rnd(30)
     if m.config.airplane then m.planeTimer.control = "start"
+
+    m.spaceshipAnim.observeField("state", "onSpaceshipState")
+    m.spaceshipTimer = m.top.createChild("Timer")
+    m.spaceshipTimer.repeat = false
+    m.spaceshipTimer.observeField("fire", "onSpaceshipTimer")
+    applySpaceship()
 
     ' ---------- Start ----------
     buildTown()
@@ -271,7 +293,7 @@ function loadTownConfig() as object
     cfg = {
         lat: "39.7684", lon: "-86.1581", temperatureUnit: "fahrenheit", clock24: false, hemisphere: "north", driveOn: "right",
         sections: 1, cars: ["sedan", "van", "jeep", "truck", "sports", "buggy"], specialCars: [], pets: [], parkedCarX: -1, radioLight: [], lamps: [], bikes: [], radioBikes: [], petWindows: [],
-        airplane: true, fireflies: true, fallingLeaves: true, seasons: true, christmasSeasons: [], christmasBlink: [],
+        airplane: true, spaceship: false, fireflies: true, fallingLeaves: true, seasons: true, christmasSeasons: [], christmasBlink: [],
         externalConfigUrl: "", birthdays: [], messages: [], marquees: [],
         bannerColors: {
             day: { cloth: "0xF4F1E8FF", stripe: "0xC0392BFF", rope: "0x5B6770FF", text: "0x1F2A33FF" },

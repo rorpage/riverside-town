@@ -196,6 +196,7 @@ sub applyScene()
     updateBlink()
     updateSeasonFx(season, period, leaves)
     updatePlaneImage()
+    updateSpaceshipImage()
     updateBannerImage()
     if period = "night"
         m.fog.opacity = 0.6

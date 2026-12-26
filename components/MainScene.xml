@@ -5,6 +5,7 @@
   <script type="text/brightscript" uri="pkg:/components/scene/christmas.brs" />
   <script type="text/brightscript" uri="pkg:/components/scene/weather.brs" />
   <script type="text/brightscript" uri="pkg:/components/scene/airplane.brs" />
+  <script type="text/brightscript" uri="pkg:/components/scene/spaceship.brs" />
   <script type="text/brightscript" uri="pkg:/components/scene/panel.brs" />
   <script type="text/brightscript" uri="pkg:/components/scene/cars.brs" />
   <script type="text/brightscript" uri="pkg:/components/scene/sidewalk.brs" />
@@ -39,6 +40,8 @@
       <Poster id="planeBody" width="56" height="22" />
       <Poster id="planeStrobe" width="8" height="8" uri="pkg:/images/plane_strobe.png" opacity="0" />
     </Group>
+    <!-- The silver spaceship, at the same distance as the airplane. spaceship.brs flies it. -->
+    <Poster id="spaceship" width="110" height="57" visible="false" />
     <Group translation="[0,400]">
       <Group id="nearStrip">
         <!-- Two different near tiles: A, B, then A again. -->
@@ -165,6 +168,9 @@
     </Animation>
     <Animation id="planeAnim" repeat="false" easeFunction="linear">
       <Vector2DFieldInterpolator id="planeMove" key="[0.0, 1.0]" fieldToInterp="plane.translation" />
+    </Animation>
+    <Animation id="spaceshipAnim" repeat="false" easeFunction="linear">
+      <Vector2DFieldInterpolator id="spaceshipMove" key="[0.0, 1.0]" fieldToInterp="spaceship.translation" />
     </Animation>
     <Animation id="strobeAnim" repeat="true" easeFunction="linear" duration="1.4">
       <FloatFieldInterpolator key="[0.0, 0.05, 0.1, 1.0]" keyValue="[1.0, 1.0, 0.0, 0.0]" fieldToInterp="planeStrobe.opacity" />

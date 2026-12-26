@@ -263,7 +263,7 @@ def runtime_config(town, images):
         "bikes": [[x + buildings.BIKE_BOX[0], buildings.BIKE_BOX[1] - CROPS["town"][0]] for x, start in buildings.rack_spots(town["sections"])],
         "radioBikes": radio_bikes_spot(town),
         "petWindows": [[[x, y - CROPS["town"][0]] for x, y in house] for house in town["pet_windows"]],
-        "airplane": ex["airplane"], "fireflies": ex["fireflies"], "fallingLeaves": ex["falling_leaves"],
+        "airplane": ex["airplane"], "spaceship": ex["spaceship"], "fireflies": ex["fireflies"], "fallingLeaves": ex["falling_leaves"],
         "seasons": ex["seasons"], "christmasSeasons": christmas_seasons(town),
         "christmasBlink": town.get("blink", []),
         "externalConfigUrl": town["external_config_url"],
