@@ -5,6 +5,7 @@ import random
 from PIL import Image, ImageOps
 from .art import P, ACCENT, CAR_GLASS, DARK, banner_colors, render
 from . import movie_cars
+from .buildings import HOUSE_WINDOW
 
 DARK_EYE = "#1F2A33"
 
@@ -12,6 +13,7 @@ DARK_EYE = "#1F2A33"
 # screen, so the screensaver never scales them: PET_SCALE times the box size,
 # and SMALL_PET times that for the small size (name_small.png).
 PET_SCALE, SMALL_PET = 0.55, 0.65
+WINDOW_DROP = 0.25   # The part of an animal's height that is below the window when it sits inside a house
 
 # Dog breeds: body and dark colors, ears ("floppy" or "pointy"), leg length,
 # body length, tail ("up", "curl", or "short"), size, and markings
@@ -105,9 +107,18 @@ def write(out):
     def save_pet(content, w, h, name, night=False):
         """Saves an animal at both sizes. With night on, the files end in
         _night (for example, cat_gray_small_night.png); components/scene/sidewalk.brs shows
-        them at night in place of the day images."""
+        them at night in place of the day images. Each day image also has one
+        ending in _window, the size of a house window, for winter: the animal
+        is moved down past the bottom of the window, as if it sits on a table
+        inside. An animal wider than the window is cut off at its back, so its
+        head shows."""
         for suffix, k in (("", PET_SCALE), ("_small", PET_SCALE * SMALL_PET)):
             save(content, f"0 0 {w} {h}", round(w * k), round(h * k), f"{name}{suffix}{'_night' if night else ''}.png")
+            if not night:
+                ww, wh = HOUSE_WINDOW
+                left = min((ww - w * k) / 2, ww - 2 - w * k)
+                top = wh - h * k * (1 - WINDOW_DROP)
+                save(content, f"{-left / k:.2f} {-top / k:.2f} {ww / k:.2f} {wh / k:.2f}", ww, wh, f"{name}{suffix}_window.png")
 
     random.seed(7)
     stars = "".join(f'<circle cx="{random.randint(10,1910)}" cy="{random.randint(10,390)}" r="{random.choice([1.5,2,2.5])}" fill="#F8FAFC"/>' for _ in range(70))

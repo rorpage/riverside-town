@@ -217,24 +217,19 @@ BULBS = ["#E74C3C", "#2ECC71", "#3D8BEB", "#F4C430", "#E67E22"]   # Red, green, 
 WARM_WHITE = "#FFF4D6"
 # The bulb colors for each style of lights. A building uses one style.
 LIGHT_STYLES = {"rainbow": BULBS, "white": [WARM_WHITE], "red_white": ["#E74C3C", WARM_WHITE]}
-# Each bulb is in one of three groups, picked from its position. Group 0 stays
-# on. Groups 1 and 2 blink: the town images draw them off, and components/scene/christmas.brs
-# turns them on and off at random with small images of the lit bulbs (see
-# write_blink() in generate_images.py).
-BLINK_GROUPS = 3
+# The bulbs along each string alternate between two groups: 1, 2, 1, 2. On a
+# building that blinks, the town images draw both groups off, and
+# components/scene/christmas.brs lights one group at a time with small images
+# of the lit bulbs (see write_blink() in generate_images.py).
+BLINK_GROUPS = (1, 2)
 GARLAND = "#2F6B3A"
 GARLAND_DARK = "#1E4A28"
 BERRY = "#C0392B"
 
-def christmas_palette(p, lit=(0, 1, 2)):
+def christmas_palette(p, lit=BLINK_GROUPS):
     """A copy of palette p that tells the drawings to add the Christmas
     decorations. lit lists the bulb groups that are on at dusk and night."""
     return dict(p, christmas=True, lit=tuple(lit))
-
-def bulb_group(x, y):
-    """The blink group of the bulb at (x, y). The numbers mix the position up,
-    so bulbs next to each other are usually in different groups."""
-    return (((round(x * 10) * 73856093) ^ (round(y * 10) * 19349663)) >> 5) % BLINK_GROUPS
 
 def is_christmas(p):
     return p.get("christmas", False)
@@ -281,7 +276,7 @@ def christmas_lights(pts, p, spacing=11, start=0):
            + f'" fill="none" stroke="{wire}" stroke-width="1.2" stroke-linejoin="round"/>')
     for i, (x, y) in enumerate(along(pts, spacing, spacing / 2)):
         c = colors[(start + i) % len(colors)]
-        lit = dark and bulb_group(x, y) in p.get("lit", (0, 1, 2))
+        lit = dark and BLINK_GROUPS[i % 2] in p.get("lit", BLINK_GROUPS)
         if lit:
             out += f'<circle cx="{x:.1f}" cy="{y + 2:.1f}" r="5.5" fill="{c}" fill-opacity="0.35"/>'
         else:
@@ -323,15 +318,12 @@ def round_tree(x, ground, h, r, p, season):
     the trunk, h is the trunk height, and r is the radius of the top."""
     cy = ground - h - r * 0.4
     if season in ("latefall", "winter"):
-        # Bare branches, with snow on one branch in winter
+        # Bare branches, with no snow on them
         s = f'<g stroke="{p["trunk"]}" stroke-linecap="round" fill="none">'
         s += f'<line x1="{x}" y1="{ground}" x2="{x}" y2="{cy - r * 0.5:.0f}" stroke-width="{max(6, r // 4)}"/>'
         for dx, dy, w in ((-0.8, -0.5, 4), (0.8, -0.6, 4), (-0.5, -1.0, 3), (0.5, -1.1, 3), (0, -1.2, 3)):
             s += f'<line x1="{x}" y1="{cy + r * 0.3:.0f}" x2="{x + dx * r:.0f}" y2="{cy + dy * r * 0.8:.0f}" stroke-width="{w}"/>'
-        s += '</g>'
-        if season == "latefall":
-            return s
-        return s + f'<path d="M{x - r * 0.7:.0f},{cy - r * 0.35:.0f} L{x - r * 0.4:.0f},{cy - r * 0.45:.0f}" stroke="{p["snow"]}" stroke-width="3" stroke-linecap="round"/>'
+        return s + '</g>'
     w = max(10, r // 3)
     s = (f'<rect x="{x - w // 2}" y="{ground - h}" width="{w}" height="{h}" fill="{p["trunk"]}"/>'
          f'<circle cx="{x}" cy="{cy:.0f}" r="{r}" fill="{p["leaf"]}"/>')

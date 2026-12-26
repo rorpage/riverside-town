@@ -81,10 +81,11 @@ sub init()
     m.nightAnimals = []
     ' The street lamp posters (see buildLamps)
     m.lampPosters = []
-    ' The animal posters and the bike posters, which are hidden while it
-    ' rains or snows, and the bikes also in winter (see updateOutside)
+    ' The animal and bike posters outside, which are hidden while it rains or
+    ' snows and in winter, and the posters of the animals in the house windows,
+    ' which show in winter (see updateOutside)
     m.outsidePosters = []
-    m.bikePosters = []
+    m.indoorPosters = []
     m.radioBikes = []
     m.laneGapMax = 10000
 
@@ -240,6 +241,7 @@ sub init()
     buildMarquee()
     buildBikes()
     placeAnimals()
+    placeIndoorAnimals()
     buildLamps()
     updateClock()
 
@@ -265,7 +267,7 @@ end sub
 function loadTownConfig() as object
     cfg = {
         lat: "39.7684", lon: "-86.1581", temperatureUnit: "fahrenheit", clock24: false, hemisphere: "north", driveOn: "right",
-        sections: 1, cars: ["sedan", "van", "jeep", "truck", "sports", "buggy"], specialCars: [], pets: [], parkedCarX: -1, radioLight: [], lamps: [], bikes: [], radioBikes: [],
+        sections: 1, cars: ["sedan", "van", "jeep", "truck", "sports", "buggy"], specialCars: [], pets: [], parkedCarX: -1, radioLight: [], lamps: [], bikes: [], radioBikes: [], petWindows: [],
         airplane: true, fireflies: true, fallingLeaves: true, seasons: true, christmasSeasons: [], christmasBlink: [],
         externalConfigUrl: "", birthdays: [], messages: [], marquees: [],
         bannerColors: {

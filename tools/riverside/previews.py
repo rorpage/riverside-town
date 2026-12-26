@@ -136,6 +136,16 @@ def temp_text(town, f):
         return f"{round((f - 32) * 5 / 9)}\u00b0C"
     return f"{f}\u00b0F"
 
+def window_spots(town, section):
+    """The house windows in one town section where the animals sit in winter,
+    in the order they are used: one window in each house, then a second
+    window in each house, and so on, like placeIndoorAnimals() in
+    components/scene/sidewalk.brs. The first window of each house alternates
+    between the left and the right."""
+    houses = [[(x - section * 1920, y) for x, y in house] for house in town["pet_windows"] if house and house[0][0] // 1920 == section]
+    houses = [house[k % len(house):] + house[:k % len(house)] for k, house in enumerate(houses)]
+    return [house[n] for n in range(max(map(len, houses), default=0)) for house in houses if n < len(house)]
+
 def preview(town, layers, images, pal, season, hour, temp, cond, section, fx=None, plane=None, pets=(), near_car="sports",
             clouds="few", christmas=False):
     """One screen of the town, showing town section number section. plane is
@@ -179,6 +189,11 @@ def preview(town, layers, images, pal, season, hour, temp, cond, section, fx=Non
         im.alpha_composite(Image.open(os.path.join(images, "fireflies_a.png")).convert("RGBA").resize((1920, 400)), (0, 540))
     if plane and town["extras"]["airplane"]:
         im.alpha_composite(Image.open(os.path.join(images, f"plane_{pal}.png")).convert("RGBA").resize((56, 22), Image.LANCZOS), plane)
+    if season == "winter":
+        # In winter the animals are inside, in the windows of the houses
+        for (animal, _), (wx, wy) in zip(pets, window_spots(town, section)):
+            im.alpha_composite(Image.open(os.path.join(images, f"{animal['image']}_window.png")).convert("RGBA"), (wx, wy))
+        pets = ()
     for animal, px in pets:
         # Animal images are saved at the size they are shown. Some animals have
         # a darker image for night, like in components/scene/sidewalk.brs.

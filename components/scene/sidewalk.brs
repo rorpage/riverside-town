@@ -1,6 +1,7 @@
 ' The animals, the bikes, and the street lamps on the sidewalk, and the bikes
 ' beside the radio station. The animals and the bikes are hidden while it
-' rains or snows, and the bikes are also hidden in winter (see updateOutside).
+' rains or snows and in winter. In winter the animals are in the windows of
+' the houses (see updateOutside).
 ' These subs run in the scope of MainScene (see MainScene.xml), so they
 ' share m with MainScene.brs.
 
@@ -32,6 +33,63 @@ sub placeAnimals()
     end for
 end sub
 
+' Puts the animals in the windows of the houses, for winter. petWindows in
+' the settings has a list for each house, with the [x, y] of each window in
+' townStrip coordinates. The houses and the windows are picked at random. Each
+' house gets one animal before any house gets a second one. If there are more
+' animals than windows, the rest are not shown in winter. The images,
+' <image>_window.png, are the size of a window (HOUSE_WINDOW in
+' tools/riverside/buildings.py). Town section 0 is shown twice in the strip,
+' so an animal there is added to the second copy too.
+sub placeIndoorAnimals()
+    strip = m.top.findNode("townStrip")
+    houses = []
+    most = 0
+    for each house in shuffled(m.config.petWindows)
+        houses.Push(shuffled(house))
+        if house.Count() > most then most = house.Count()
+    end for
+    spots = []
+    for n = 0 to most - 1
+        for each house in houses
+            if n < house.Count() then spots.Push(house[n])
+        end for
+    end for
+    n = 0
+    for each a in m.config.pets
+        if n >= spots.Count() then exit for
+        spot = spots[n]
+        addIndoorAnimal(strip, a, spot[0], spot[1])
+        if spot[0] < 1920 then addIndoorAnimal(strip, a, spot[0] + m.sections * 1920, spot[1])
+        n = n + 1
+    end for
+end sub
+
+sub addIndoorAnimal(strip as object, a as object, x as integer, y as integer)
+    pet = strip.createChild("Poster")
+    pet.uri = "pkg:/images/" + a.image + "_window.png"
+    pet.width = 40
+    pet.height = 38
+    pet.translation = [x, y]
+    pet.visible = m.ground = "winter"
+    m.indoorPosters.Push(pet)
+end sub
+
+' Returns a copy of a list with its items in a random order
+function shuffled(items as object) as object
+    out = []
+    for each item in items
+        out.Push(item)
+    end for
+    for i = out.Count() - 1 to 1 step -1
+        j = Rnd(i + 1) - 1
+        other = out[i]
+        out[i] = out[j]
+        out[j] = other
+    end for
+    return out
+end function
+
 ' An animal with night: true in the settings also has an image ending in
 ' _night, which is shown at night. applyScene() calls updateAnimals() when the
 ' time of day changes.
@@ -41,7 +99,7 @@ sub addAnimal(strip as object, a as object, x as integer, feetY as integer)
     pet.width = a.w
     pet.height = a.h
     pet.translation = [x, feetY - a.h]
-    pet.visible = m.precipKind = ""
+    pet.visible = isOutsideTime()
     m.outsidePosters.Push(pet)
     if a.DoesExist("night")
         if a.night = true
@@ -83,8 +141,8 @@ function addBikes(strip as object, uri as string, x as integer, y as integer, w 
     bikes.width = w
     bikes.height = h
     bikes.translation = [x, y]
-    bikes.visible = bikesOut()
-    m.bikePosters.Push(bikes)
+    bikes.visible = isOutsideTime()
+    m.outsidePosters.Push(bikes)
     return bikes
 end function
 
@@ -103,25 +161,26 @@ sub buildRadioBikes()
     end for
 end sub
 
-' Hides the animals and the bikes while it rains or snows, and shows them
-' at other times. The bikes are also hidden in winter (the ground is winter
-' in winter and while snow is falling). applyScene() calls it when the
-' weather or the season changes.
+' Hides the animals and the bikes outside while it rains or snows and in
+' winter, and shows them at other times. The animals in the house windows show
+' only when the ground is winter, which is in winter and while snow is
+' falling. applyScene() calls it when the weather or the season changes.
 sub updateOutside()
-    outside = m.precipKind = ""
+    outside = isOutsideTime()
     for each poster in m.outsidePosters
         poster.visible = outside
     end for
-    showBikes = bikesOut()
-    for each poster in m.bikePosters
-        poster.visible = showBikes
+    indoors = m.ground = "winter"
+    for each poster in m.indoorPosters
+        poster.visible = indoors
     end for
     for each poster in m.radioBikes
         poster.uri = "pkg:/images/radio_bikes_" + m.period + ".png"
     end for
 end sub
 
-function bikesOut() as boolean
+' True when the animals and the bikes are outside
+function isOutsideTime() as boolean
     return m.precipKind = "" and m.ground <> "winter"
 end function
 

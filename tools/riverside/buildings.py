@@ -20,22 +20,32 @@ def colors(p):
 def house_width(s):
     return s["width"] + 16
 
+HOUSE_WINDOW = (40, 38)   # The width and height of a house window
+
+def house_top(s):
+    """The y of the top of a house's walls. One-story houses have it at y=730
+    to 750, two-story houses at y=680 to 700. The exact height comes from the
+    house number, so houses next to each other are not all the same height."""
+    return (730 if s["stories"] == 1 else 680) + sum(ord(c) for c in str(s["number"])) % 3 * 10
+
+def house_windows(s, x):
+    """The top left corner of each window of a house whose left edge is at x."""
+    hx, w = x + 8, s["width"]
+    rows = [house_top(s) + 18] + ([762] if s["stories"] == 2 else [])
+    return [(wx, wy) for wy in rows for wx in (hx + 10, hx + w - 10 - HOUSE_WINDOW[0])]
+
 def house_draw(s, x, p, season):
     """A house with a pointed roof, two windows on each floor, a door, and a
     number plaque above the door."""
     A, B, W2, R, Wn = colors(p)
     w = s["width"]
     hx = x + 8
-    # One-story houses have their wall top at y=730 to 750, two-story houses at
-    # y=680 to 700. The exact height comes from the house number, so houses next
-    # to each other are not all the same height.
-    step = sum(ord(c) for c in str(s["number"])) % 3 * 10
-    y = (730 if s["stories"] == 1 else 680) + step
+    y = house_top(s)
     peak = y - 64
-    rows = [y + 18] + ([762] if s["stories"] == 2 else [])
     doorX = hx + w // 2 - 20
-    wins = "".join(f'<rect x="{hx + 10}" y="{r}" width="40" height="38" fill="{Wn}"/><rect x="{hx + w - 50}" y="{r}" width="40" height="38" fill="{Wn}"/>'
-                   + flower_box(season, p, hx + 10, r + 38, 40) + flower_box(season, p, hx + w - 50, r + 38, 40) for r in rows)
+    ww, wh = HOUSE_WINDOW
+    wins = "".join(f'<rect x="{wx}" y="{wy}" width="{ww}" height="{wh}" fill="{Wn}"/>' + flower_box(season, p, wx, wy + wh, ww)
+                   for wx, wy in house_windows(s, x))
     return (f'<rect x="{hx}" y="{y}" width="{w}" height="{900 - y}" fill="{wall(s["color"], p)}"/>'
             f'<polygon points="{hx - 8},{y} {hx + w // 2},{peak} {hx + w + 8},{y}" fill="{R}"/>'
             + shadow([(hx, y), (hx + w, y), (hx + w, y + 10), (hx + 12, y + 10)], p)
@@ -968,6 +978,7 @@ LAMP_X = [240, 720, 1200, 1680]
 LAMP_BOX = (-36, 772, 72, 168)   # The lamp image: left and top relative to the post, width, height
 LAMP_CLEAR = 18                  # Smallest space between a lamp's center and a house number plaque
 LAMP_MOVE = 200                  # Farthest a lamp moves from its place in LAMP_X
+LANTERN_TOP, LANTERN_HALF = 782, 13   # The top of a lamp's lantern, and half its width
 
 def house_plaque(s, x):
     """The left and right x of a house's number plaque, for a house whose left
@@ -992,6 +1003,16 @@ def lamp_spots(section):
         else:
             out.append(home)
     return out
+
+def pet_windows(section, lamps):
+    """The windows where the animals sit in winter: a list for each house in
+    one town section, with the top left corner of each of its windows. lamps
+    is the x of each street lamp in the section. A window behind the lantern
+    of a lamp is left out, so the lamp does not cover an animal."""
+    w, h = HOUSE_WINDOW
+    return [[(wx, wy) for wx, wy in house_windows(b, x)
+             if wy + h <= LANTERN_TOP or all(abs(wx + w / 2 - l) > w / 2 + LANTERN_HALF for l in lamps)]
+            for b, x in section if b["type"] == "house"]
 
 def street_lamp(x, p, season):
     """A cast iron lamp post with a lantern on top, with x at the center of the

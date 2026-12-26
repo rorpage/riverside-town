@@ -92,4 +92,8 @@ def layout(town):
     # The street lamps, in strip coordinates (see lamp_spots() in buildings.py)
     town["lamps"] = ([i * SECTION + x for i, s in enumerate(placed) for x in buildings.lamp_spots(s)]
                      if town["extras"]["street_lights"] else [])
+    # The house windows where the animals sit in winter, a list for each
+    # house, in strip coordinates (see pet_windows() in buildings.py)
+    town["pet_windows"] = [[(i * SECTION + x, y) for x, y in house] for i, s in enumerate(placed)
+                           for house in buildings.pet_windows(s, [x - i * SECTION for x in town["lamps"] if x // SECTION == i])]
     return placed
