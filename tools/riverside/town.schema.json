@@ -1169,6 +1169,10 @@
         "airplane": {
           "type": "boolean"
         },
+        "spaceship": {
+          "type": "boolean",
+          "description": "A silver spaceship that flies across the sky quickly, less often than the airplane. Default false."
+        },
         "kayaks": {
           "type": "boolean"
         },

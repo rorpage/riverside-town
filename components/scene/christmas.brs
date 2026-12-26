@@ -28,12 +28,15 @@ end function
 ' The blinking Christmas lights. christmasBlink in the settings has [x, y, w,
 ' h] in townStrip coordinates for each building with lights. Each building
 ' has two posters, one for each blink group, with images of only the lit
-' bulbs of that group. The town image draws those bulbs off, so turning a
-' poster on and off makes its bulbs blink. Town section 0 is shown twice in
-' the strip, so a building there gets posters in the second copy too.
+' bulbs of that group. The bulbs along a string alternate between group 1 and
+' group 2, and the town image draws them all off, so showing one poster at a
+' time lights every other bulb. Town section 0 is shown twice in the strip, so
+' a building there gets posters in the second copy too.
 sub buildBlink()
     m.blinkPosters = []
     m.blinkNames = []
+    m.blinkGroups = []
+    m.blinkGroup = 1   ' The group that is lit now
     m.blinkTimer = invalid
     if m.config.christmasBlink.Count() = 0 then return
     strip = m.top.findNode("townStrip")
@@ -41,24 +44,25 @@ sub buildBlink()
     for n = 0 to m.config.christmasBlink.Count() - 1
         rect = m.config.christmasBlink[n]
         for k = 1 to 2
-            addBlink(strip, rect, rect[0], "blink_" + n.ToStr() + "_" + k.ToStr() + "_")
-            if rect[0] < 1920 then addBlink(strip, rect, rect[0] + stripW, "blink_" + n.ToStr() + "_" + k.ToStr() + "_")
+            addBlink(strip, rect, rect[0], n, k)
+            if rect[0] < 1920 then addBlink(strip, rect, rect[0] + stripW, n, k)
         end for
     end for
     m.blinkTimer = m.top.createChild("Timer")
-    m.blinkTimer.duration = 0.45
+    m.blinkTimer.duration = 0.8
     m.blinkTimer.repeat = true
     m.blinkTimer.observeField("fire", "onBlinkTick")
 end sub
 
-sub addBlink(strip as object, rect as object, x as integer, name as string)
+sub addBlink(strip as object, rect as object, x as integer, n as integer, group as integer)
     p = strip.createChild("Poster")
     p.width = rect[2]
     p.height = rect[3]
     p.translation = [x, rect[1]]
     p.visible = false
     m.blinkPosters.Push(p)
-    m.blinkNames.Push(name)
+    m.blinkNames.Push("blink_" + n.ToStr() + "_" + group.ToStr() + "_")
+    m.blinkGroups.Push(group)
 end sub
 
 ' Shows the blinking lights in December at dusk and night, when there are
@@ -75,7 +79,7 @@ sub updateBlink()
         p = m.blinkPosters[i]
         if on
             p.uri = "pkg:/images/" + m.blinkNames[i] + m.ground + "_" + m.period + ".png"
-            p.visible = Rnd(2) = 1
+            p.visible = m.blinkGroups[i] = m.blinkGroup
         else
             p.visible = false
         end if
@@ -87,10 +91,10 @@ sub updateBlink()
     end if
 end sub
 
-' Turns about one in four of the blink posters on or off, picked at random,
-' so the lights blink at random.
+' Turns off the group of bulbs that is lit and lights the other group
 sub onBlinkTick()
-    for each p in m.blinkPosters
-        if Rnd(4) = 1 then p.visible = not p.visible
+    m.blinkGroup = 3 - m.blinkGroup
+    for i = 0 to m.blinkPosters.Count() - 1
+        m.blinkPosters[i].visible = m.blinkGroups[i] = m.blinkGroup
     end for
 end sub

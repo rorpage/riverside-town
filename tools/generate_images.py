@@ -89,7 +89,7 @@ def town_section(town, i, p, season):
         bp = dict(p, light_style=style)
         if (i, j) not in blinks:
             # The lights on this building do not blink, so every bulb is on
-            bp["lit"] = (0, 1, 2)
+            bp["lit"] = BLINK_GROUPS
         out += buildings.draw(b, x, bp, season)
     return out + street_layer(town, i, p, season)
 
@@ -175,9 +175,9 @@ def write_blink(town, out):
         for season in seasons:
             for pal in ("dusk", "night"):
                 p = season_palette(pal, season)
-                base = Image.open(io.BytesIO(render(fn(christmas_palette(p, lit=(0,)), season), vb, 1920, h))).convert("RGBA")
-                for k in range(1, BLINK_GROUPS):
-                    on = Image.open(io.BytesIO(render(fn(christmas_palette(p, lit=(0, k)), season), vb, 1920, h))).convert("RGBA")
+                base = Image.open(io.BytesIO(render(fn(christmas_palette(p, lit=()), season), vb, 1920, h))).convert("RGBA")
+                for k in BLINK_GROUPS:
+                    on = Image.open(io.BytesIO(render(fn(christmas_palette(p, lit=(k,)), season), vb, 1920, h))).convert("RGBA")
                     r, g, bl, a = ImageChops.difference(on, base).split()
                     mask = ImageChops.lighter(ImageChops.lighter(r, g), ImageChops.lighter(bl, a)).point(lambda v: 255 if v else 0)
                     diffs[(season, pal, k)] = Image.composite(on, Image.new("RGBA", on.size), mask), mask
@@ -228,11 +228,10 @@ def write_images(town, out):
             if len(seasons) < len(SEASONS):
                 render(fn(P[pal], "summer"), vb, 1920, h, os.path.join(out, f"{name}_{pal}.png"))
             if name.startswith("town"):
-                # The December images, with the Christmas decorations. Only
-                # the bulbs in group 0 are lit; the others blink (see
-                # write_blink).
+                # The December images, with the Christmas decorations. The
+                # bulbs are off on the buildings that blink (see write_blink).
                 for season in christmas_seasons(town):
-                    render(fn(christmas_palette(season_palette(pal, season), lit=(0,)), season), vb, 1920, h,
+                    render(fn(christmas_palette(season_palette(pal, season), lit=()), season), vb, 1920, h,
                            os.path.join(out, f"{name}_christmas_{season}_{pal}.png"))
     town["blink"] = write_blink(town, out)
     write_bikes(town, out)
@@ -263,7 +262,8 @@ def runtime_config(town, images):
         "parkedCarX": town["parked_car_x"], "radioLight": radio_light(town), "lamps": town["lamps"],
         "bikes": [[x + buildings.BIKE_BOX[0], buildings.BIKE_BOX[1] - CROPS["town"][0]] for x, start in buildings.rack_spots(town["sections"])],
         "radioBikes": radio_bikes_spot(town),
-        "airplane": ex["airplane"], "fireflies": ex["fireflies"], "fallingLeaves": ex["falling_leaves"],
+        "petWindows": [[[x, y - CROPS["town"][0]] for x, y in house] for house in town["pet_windows"]],
+        "airplane": ex["airplane"], "spaceship": ex["spaceship"], "fireflies": ex["fireflies"], "fallingLeaves": ex["falling_leaves"],
         "seasons": ex["seasons"], "christmasSeasons": christmas_seasons(town),
         "christmasBlink": town.get("blink", []),
         "externalConfigUrl": town["external_config_url"],
