@@ -158,7 +158,7 @@ sub applyScene()
     ground = groundSeason(season)
     leaves = leafMonths()
     christmas = christmasTime()
-    key = period + "," + season + "," + ground + "," + m.precipKind + "," + m.cloudLevel + "," + leaves.ToStr() + "," + christmas.ToStr()
+    key = period + "," + season + "," + ground + "," + m.precipKind + "," + m.fog.visible.ToStr() + "," + m.cloudLevel + "," + leaves.ToStr() + "," + christmas.ToStr()
     if key = m.sceneKey then return
     m.sceneKey = key
     m.period = period

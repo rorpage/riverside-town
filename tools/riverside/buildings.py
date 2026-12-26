@@ -1005,7 +1005,7 @@ def lamp_spots(section):
     return out
 
 def pet_windows(section, lamps):
-    """The windows where the animals sit in winter: a list for each house in
+    """The windows where the animals sit in bad weather and winter: a list for each house in
     one town section, with the top left corner of each of its windows. lamps
     is the x of each street lamp in the section. A window behind the lantern
     of a lamp is left out, so the lamp does not cover an animal."""

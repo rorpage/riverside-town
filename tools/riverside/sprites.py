@@ -3,7 +3,7 @@ effects, the airplane, the cars, and the animals. The scene code in components/ 
 import os
 import random
 from PIL import Image, ImageOps
-from .art import P, ACCENT, CAR_GLASS, DARK, banner_colors, render
+from .art import P, ACCENT, CAR_GLASS, DARK, banner_colors, flower_box, render
 from . import movie_cars
 from .buildings import HOUSE_WINDOW
 
@@ -108,7 +108,7 @@ def write(out):
         """Saves an animal at both sizes. With night on, the files end in
         _night (for example, cat_gray_small_night.png); components/scene/sidewalk.brs shows
         them at night in place of the day images. Each day image also has one
-        ending in _window, the size of a house window, for winter: the animal
+        ending in _window, the size of a house window, for bad weather and winter: the animal
         is moved down past the bottom of the window, as if it sits on a table
         inside. An animal wider than the window is cut off at its back, so its
         head shows."""
@@ -344,6 +344,12 @@ def write(out):
     for name, d in DOGS.items():
         body, w, h = dog(**d)
         save_pet(body, w, h, f"dog_{name}")
+
+    # The spring flower box under a house window, which goes in front of an
+    # animal in that window while it rains (see addIndoorAnimal() in
+    # components/scene/sidewalk.brs)
+    ww, wh = HOUSE_WINDOW
+    save(flower_box("spring", P["day"], 0, wh, ww), f"-2 {wh - 6} {ww + 4} 14", ww + 4, 14, "flower_box.png")
 
     def guinea_pig(body, spots):
         s = (f'<ellipse cx="15" cy="12" rx="13" ry="7.5" fill="{body}"/>'

@@ -81,11 +81,14 @@ sub init()
     m.nightAnimals = []
     ' The street lamp posters (see buildLamps)
     m.lampPosters = []
-    ' The animal and bike posters outside, which are hidden while it rains or
-    ' snows and in winter, and the posters of the animals in the house windows,
-    ' which show in winter (see updateOutside)
+    ' The animal and bike posters outside, which are hidden in bad weather and in
+    ' winter, and the posters of the animals in the house windows, which show
+    ' while the animals outside are hidden, with the flower boxes in front of them in
+    ' spring (see updateOutside)
     m.outsidePosters = []
+    m.bikePosters = []
     m.indoorPosters = []
+    m.flowerPosters = []
     m.radioBikes = []
     m.laneGapMax = 10000
 
